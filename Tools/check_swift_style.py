@@ -55,6 +55,20 @@ def strip_strings_and_comments(source: str) -> str:
     return "".join(out)
 
 
+def check_foundation_networking(path: Path, source: str) -> str | None:
+    """On Linux, URLSession/URLProtocol live in FoundationNetworking."""
+    needs_import = any(token in source for token in ("URLSession", "URLProtocol", "URLRequest", "HTTPURLResponse"))
+    if not needs_import:
+        return None
+    if "FoundationNetworking" in source:
+        return None
+    # SwiftUI/UIKit code is not part of the Linux build.
+    rel = path.as_posix()
+    if "/Features/" in rel or "/App/" in rel:
+        return None
+    return f"{rel}: uses URLSession without the FoundationNetworking guard (breaks the Linux build)"
+
+
 def main() -> int:
     problems: list[str] = []
     files = sorted((ROOT / "NexusStore").rglob("*.swift")) + sorted((ROOT / "Tests").rglob("*.swift"))
@@ -69,6 +83,10 @@ def main() -> int:
         line_count = source.count("\n") + 1
         if line_count > MAX_LINES:
             problems.append(f"{rel}: {line_count} lines (limit {MAX_LINES}) - split the file")
+        if rel.startswith("NexusStore/Core/") or rel.startswith("Tests/"):
+            net_problem = check_foundation_networking(path, source)
+            if net_problem:
+                problems.append(net_problem)
         if rel.startswith("NexusStore/Features/") or rel.startswith("NexusStore/App/"):
             for needle in FORBIDDEN:
                 if needle in source:
