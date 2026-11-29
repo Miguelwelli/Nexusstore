@@ -9,7 +9,7 @@ import FoundationNetworking
 /// detects the host, runs an honest reachability check, and (when possible) reads public metadata
 /// such as the file name and declared size. The download itself stays manual: the admin opens the
 /// link, resolves any captcha/wait, and gets the real file URL.
-public enum HostSource: String, CaseIterable, Identifiable, Sendable {
+public enum HostSource: String, CaseIterable, Identifiable, Codable, Hashable, Sendable {
     case mediafire
     case oneFichier
     case mega
