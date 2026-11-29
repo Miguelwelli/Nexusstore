@@ -46,6 +46,8 @@ public struct CatalogCandidate: Codable, Equatable, Identifiable, Sendable {
     public var coverURLString: String
     public var bannerURLString: String
     public var downloadURLString: String
+    /// File host of `downloadURLString` (MediaFire, 1Fichier, MEGA, Drive...), detected from the URL.
+    public var hostSource: HostSource?
     public var pkgStatus: PKGLinkStatus
     public var sources: [MetadataSource]
     public var rating: Double
@@ -69,6 +71,7 @@ public struct CatalogCandidate: Codable, Equatable, Identifiable, Sendable {
         coverURLString: String = "",
         bannerURLString: String = "",
         downloadURLString: String = "",
+        hostSource: HostSource? = nil,
         pkgStatus: PKGLinkStatus = .notProvided,
         sources: [MetadataSource] = [],
         rating: Double = 0,
@@ -90,6 +93,7 @@ public struct CatalogCandidate: Codable, Equatable, Identifiable, Sendable {
         self.coverURLString = coverURLString
         self.bannerURLString = bannerURLString
         self.downloadURLString = downloadURLString
+        self.hostSource = hostSource
         self.pkgStatus = pkgStatus
         self.sources = sources
         self.rating = rating
@@ -110,7 +114,7 @@ public struct CatalogCandidate: Codable, Equatable, Identifiable, Sendable {
         if ByteFormatting.parseSize(sizeText) == nil {
             issues.append(sizeText.isEmpty ? "Tamanho não informado." : "Tamanho inválido.")
         }
-        if !downloadURLString.isEmpty && !pkgStatus.isVerified {
+        if !downloadURLString.isEmpty, !pkgStatus.isVerified, !pkgStatus.isRecognisedSharePage {
             issues.append("Link PKG precisa ser verificado.")
         }
         return issues
