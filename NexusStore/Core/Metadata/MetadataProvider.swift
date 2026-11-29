@@ -107,7 +107,7 @@ public enum MetadataProviderError: LocalizedError, Equatable, Sendable {
         case .missingCredential:
             return "Nenhuma chave de API configurada. Abra a configuração e informe a chave."
         case .wrongProviderKey:
-            return "Essa chave parece ser do Google/Gemini (começa com AIza). A busca de metadados usa a RAWG: crie uma chave gratuita em rawg.io/apikey e cole aqui."
+            return "Essa chave é do Google/Gemini (AIza… ou AQ.…). O modelo selecionado é a RAWG, que usa outra chave. Selecione \"Google Gemini + Pesquisa Google\" — ou, se quiser a RAWG, crie uma chave gratuita em rawg.io/apikey."
         case .unauthorized:
             return "Chave de API recusada pelo servidor (401). Verifique se ela está correta e ativa."
         case .rateLimited(let retryAfter):

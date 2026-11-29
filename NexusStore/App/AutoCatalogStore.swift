@@ -277,11 +277,20 @@ public final class AutoCatalogStore: ObservableObject {
 
     public func recheckPKGLink(for candidate: CatalogCandidate, in searchID: UUID) async {
         guard !candidate.downloadURLString.isEmpty else { return }
-        let status = await PKGLinkVerifier(session: sessionFactory("pkg"))
-            .verify(candidate.downloadURLString)
         var updated = candidate
-        updated.pkgStatus = status
+        let inspected = await inspectLink(candidate.downloadURLString)
+        updated.pkgStatus = inspected.status
+        updated.hostSource = inspected.host
+        if updated.sizeText.isEmpty, let size = inspected.sizeText {
+            updated.sizeText = size
+        }
         update(candidate: updated, in: searchID)
+    }
+
+    /// Routes the check: share pages (MediaFire/1Fichier/MEGA/Drive) are opened as HTML, direct links
+    /// go through the strict `.pkg` verifier. Both report honestly what they could and could not prove.
+    public func inspectLink(_ raw: String) async -> HostSourceInspector.Result {
+        await HostSourceInspector(session: sessionFactory("pkg")).inspect(raw)
     }
 
     public func delete(searchID: UUID) {

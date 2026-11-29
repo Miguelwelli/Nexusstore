@@ -67,7 +67,12 @@ public struct AutoCatalogAssistant: Sendable {
                 sources: [MetadataSource(name: result.sourceName, urlString: result.sourceURLString)]
             )
 
-            if candidate.downloadURLString.isEmpty {
+            candidate.hostSource = candidate.downloadURLString.isEmpty
+                ? nil
+                : HostSource.detect(from: candidate.downloadURLString)
+            if candidate.hostSource.map({ $0.requiresManualStep }) == true {
+                candidate.pkgStatus = .notChecked(candidate.hostSource?.manualStepNote ?? "")
+            } else if candidate.downloadURLString.isEmpty {
                 candidate.pkgStatus = .notProvided
             } else if verifyLinks {
                 candidate.pkgStatus = await verifier.verify(candidate.downloadURLString)

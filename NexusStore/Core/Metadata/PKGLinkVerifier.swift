@@ -20,6 +20,13 @@ public enum PKGLinkStatus: Codable, Equatable, Sendable {
         return false
     }
 
+    /// A share page (MediaFire/1Fichier/MEGA/Drive) that answered but still requires a manual step.
+    /// It is acceptable to register the game with it, but it is never presented as a verified file.
+    public var isRecognisedSharePage: Bool {
+        if case .notChecked = self { return true }
+        return false
+    }
+
     public var label: String {
         switch self {
         case .notProvided: return "Sem link PKG"

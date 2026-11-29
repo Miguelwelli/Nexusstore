@@ -139,7 +139,7 @@ struct CandidateEditorView: View {
     private var pkgCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             label("Link PKG (fonte autorizada)")
-            TextField("https://…/jogo.pkg", text: $draft.downloadURLString)
+            TextField("https://…/jogo.pkg • mediafire.com • 1fichier.com", text: $draft.downloadURLString)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .keyboardType(.URL)
@@ -172,6 +172,14 @@ struct CandidateEditorView: View {
                 }
                 .disabled(isCheckingLink || draft.downloadURLString.isEmpty)
 
+                if let host = draft.hostSource, host != .generic {
+                    Text(host.displayName)
+                        .font(.system(size: 9.5, weight: .bold))
+                        .foregroundStyle(NexusTheme.Palette.textPrimary)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(NexusTheme.Palette.surfaceSecondary))
+                }
                 Text(draft.pkgStatus.label)
                     .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(draft.pkgStatus.isVerified ? NexusTheme.Palette.success : NexusTheme.Palette.textTertiary)
@@ -253,14 +261,23 @@ struct CandidateEditorView: View {
     private func checkLink() async {
         isCheckingLink = true
         defer { isCheckingLink = false }
-        let status = await PKGLinkVerifier().verify(draft.downloadURLString)
-        draft.pkgStatus = status
-        linkMessage = status.detail
-        if status.isVerified {
+        let result = await assistant.inspectLink(draft.downloadURLString)
+        draft.pkgStatus = result.status
+        draft.hostSource = result.host
+        if draft.sizeText.isEmpty, let size = result.sizeText {
+            draft.sizeText = size
+        }
+        linkMessage = result.status.detail
+        if result.host != .generic {
+            linkMessage = "\(result.host.displayName) • \(result.status.detail)"
+        }
+        if result.status.isVerified || result.status.isRecognisedSharePage {
             // Remember the authorized source so the next search reuses it for this title.
             assistant.setPKGLink(draft.downloadURLString, forTitle: draft.title)
         }
-        UINotificationFeedbackGenerator().notificationOccurred(status.isVerified ? .success : .error)
+        UINotificationFeedbackGenerator().notificationOccurred(
+            result.status.isVerified ? .success : (result.status.isRecognisedSharePage ? .warning : .error)
+        )
     }
 
     private var cardBackground: some View {

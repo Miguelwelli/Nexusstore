@@ -43,14 +43,16 @@ public struct RAWGMetadataProvider: MetadataProvider {
 
     // MARK: - Search
 
-    /// Cheap local sanity check for keys that cannot possibly work here.
+    /// Cheap local sanity check for keys that cannot possibly work with RAWG.
     ///
-    /// Google keys start with `AIza` and are 39 characters long. Pasting one is the most common
-    /// mistake because the reference design mentions Gemini, so it is worth explaining locally
-    /// instead of showing a bare 401.
+    /// Google AI Studio issues two formats: legacy standard keys (`AIza…`, 39 chars) and, since
+    /// May 2026, authorization keys (`AQ.Ab…`, ~53 chars, containing dots). Both are accepted here —
+    /// rejecting `AQ.` keys was a real bug that made valid Gemini keys look invalid.
     public static func looksLikeGoogleKey(_ key: String) -> Bool {
         let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.hasPrefix("AIza") && trimmed.count > 30
+        if trimmed.hasPrefix("AIza") && trimmed.count > 30 { return true }
+        if trimmed.hasPrefix("AQ.") && trimmed.count > 20 { return true }
+        return false
     }
 
     public func search(_ query: MetadataQuery) async throws -> MetadataSearchResult {
