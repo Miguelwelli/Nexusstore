@@ -21,6 +21,13 @@ O assistente aceita **duas fontes**, e a escolha é do administrador no seletor 
 As chaves ficam em **itens separados do Keychain** (`rawg-api-key` e `gemini-api-key`), então trocar de
 provedor não exige digitar a chave de novo.
 
+### Formatos de chave aceitos
+
+O Google AI Studio emite **dois** formatos: `AIza…` (chave padrão, 39 caracteres) e, desde maio de
+2026, `AQ.Ab…` (auth key, ~53 caracteres, com pontos). Os dois funcionam no endpoint nativo via header
+`x-goog-api-key`, que é como o app envia. Uma versão anterior deste app rejeitava `AQ.` — era um bug,
+corrigido, com teste próprio.
+
 ### Como o Gemini é usado (e o que ele não pode fazer)
 
 A chamada é real: `POST https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`
@@ -119,6 +126,23 @@ de cada candidato aponta para a página do jogo na RAWG.
 Restrições adicionais do plano gratuito: até 20.000 requisições/mês, uso não comercial e proibição de
 redistribuir os dados como API. Para uso comercial acima dos limites, é necessário contratar o plano
 pago da RAWG — nada neste app contorna esse limite.
+
+## 3.2 Link de arquivo em hospedagens (MediaFire, 1Fichier, MEGA, Drive)
+
+O campo de link aceita duas famílias:
+
+| Tipo | Exemplo | O que o app faz | Situação exibida |
+|---|---|---|---|
+| Arquivo direto | `https://cdn.exemplo.com/jogo.pkg` | `HEAD`/`GET` real, recusa HTML e arquivos pequenos | **Link PKG verificado** |
+| Página de hospedagem | `mediafire.com/…`, `1fichier.com/?…`, `mega.nz/file/…`, `drive.google.com/…` | Abre a página, confirma que responde, lê nome e tamanho públicos | **Link não testado** + nome do host + instrução do passo manual |
+
+Regra que não muda: uma página de hospedagem **nunca** é apresentada como arquivo verificado, porque o
+app não resolve captcha, fila de espera nem a criptografia do MEGA. O que ele faz é reconhecer o
+domínio, confirmar que a página existe e dizer exatamente o que falta — e o cadastro pode seguir com
+essa transparência, em vez de fingir verificação.
+
+O download continua sendo baixado pelo próprio app apenas quando o link é um arquivo direto; para
+hospedagens, o fluxo é: abrir no navegador → obter a URL final → colar no campo → verificar.
 
 ## 4. Chave de API
 
