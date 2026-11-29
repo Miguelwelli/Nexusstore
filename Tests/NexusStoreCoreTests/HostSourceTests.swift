@@ -124,7 +124,16 @@ final class HostSourceTests: XCTestCase {
         var candidate = CatalogCandidate(title: "Sekiro", categories: ["acao"], sizeText: "12 GB")
         candidate.downloadURLString = "https://site-aleatorio.test/x.pkg"
         candidate.pkgStatus = .notChecked("nunca testado")
+        XCTAssertFalse(candidate.pkgStatus.isRecognisedSharePage,
+                       "um link qualquer não pode se passar por hospedagem reconhecida")
         XCTAssertFalse(candidate.isReady)
+    }
+
+    func testOnlyRealHostNotesCountAsRecognised() {
+        XCTAssertTrue(PKGLinkStatus.notChecked(HostSource.mediafire.manualStepNote).isRecognisedSharePage)
+        XCTAssertTrue(PKGLinkStatus.notChecked(HostSource.oneFichier.manualStepNote).isRecognisedSharePage)
+        XCTAssertFalse(PKGLinkStatus.notChecked("Verificação automática desativada nos ajustes.").isRecognisedSharePage)
+        XCTAssertFalse(PKGLinkStatus.notChecked("").isRecognisedSharePage)
     }
 
     func testVerifiedDirectLinkStillCounts() {

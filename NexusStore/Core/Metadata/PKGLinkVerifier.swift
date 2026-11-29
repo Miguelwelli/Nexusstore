@@ -22,9 +22,12 @@ public enum PKGLinkStatus: Codable, Equatable, Sendable {
 
     /// A share page (MediaFire/1Fichier/MEGA/Drive) that answered but still requires a manual step.
     /// It is acceptable to register the game with it, but it is never presented as a verified file.
+    ///
+    /// The reason string is the marker: `HostSourceInspector` builds it from `HostSource.manualStepNote`,
+    /// so an arbitrary "never checked" link cannot masquerade as a recognised host.
     public var isRecognisedSharePage: Bool {
-        if case .notChecked = self { return true }
-        return false
+        guard case .notChecked(let reason) = self else { return false }
+        return HostSource.allCases.contains { $0 != .generic && reason.contains($0.displayName) }
     }
 
     public var label: String {
